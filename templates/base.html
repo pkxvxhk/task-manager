@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Трекер завдань{% endblock %}</title>
+  <style>
+    body { max-width: 900px; margin: 2rem auto; padding: 0 1rem; font: 16px/1.5 system-ui, sans-serif; color: #20242a; }
+    header, .task { padding: 1rem; border: 1px solid #d8dde3; border-radius: .5rem; margin-bottom: 1rem; }
+    header { display: flex; justify-content: space-between; align-items: center; }
+    a { color: #1769aa; } .button { display: inline-block; padding: .5rem .8rem; background: #1769aa; color: white; border-radius: .3rem; text-decoration: none; }
+    label { display: block; margin-top: 1rem; font-weight: 600; } input, textarea, select { box-sizing: border-box; width: 100%; padding: .55rem; margin-top: .25rem; }
+    button { margin-top: 1rem; padding: .6rem 1rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header><a href="{% url 'tasks:list' %}"><strong>Трекер завдань</strong></a><a class="button" href="{% url 'tasks:create' %}">Нове завдання</a></header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

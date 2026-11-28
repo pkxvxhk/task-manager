@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Завдання · Трекер{% endblock %}
+{% block content %}
+<h1>Список завдань</h1>
+{% for task in tasks %}
+  <article class="task">
+    <h2><a href="{{ task.get_absolute_url }}">{{ task.title }}</a></h2>
+    <p>{{ task.get_status_display }} · Пріоритет: {{ task.get_priority_display }}</p>
+    {% if task.due_date %}<p>Термін: {{ task.due_date|date:"d.m.Y" }}</p>{% endif %}
+  </article>
+{% empty %}
+  <p>Завдань поки немає. Створіть перше завдання.</p>
+{% endfor %}
+{% endblock %}

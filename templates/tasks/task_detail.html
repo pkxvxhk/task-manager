@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ task.title }} · Трекер{% endblock %}
+{% block content %}
+<article class="task">
+  <h1>{{ task.title }}</h1>
+  <p><strong>Статус:</strong> {{ task.get_status_display }}</p>
+  <p><strong>Пріоритет:</strong> {{ task.get_priority_display }}</p>
+  {% if task.due_date %}<p><strong>Термін:</strong> {{ task.due_date|date:"d.m.Y" }}</p>{% endif %}
+  <h2>Опис</h2><p>{{ task.description|default:"Опис не додано."|linebreaks }}</p>
+  <p><a href="{% url 'tasks:list' %}">← До списку завдань</a></p>
+</article>
+{% endblock %}
