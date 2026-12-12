@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Завдання · Трекер{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-  <div><h1 class="h2 mb-1">Мої завдання</h1><p class="text-secondary mb-0">{{ tasks|length }} завдань</p></div>
-  <a class="btn btn-primary" href="{% url 'tasks:create' %}">Створити завдання</a>
+<div class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-3">
+  <div><div class="eyebrow">Ваш простір для роботи</div><h1 class="display-title">Мої завдання</h1><p class="text-secondary mb-0">Плануйте важливе й тримайте все під контролем.</p></div>
+  <a class="btn btn-primary px-3 py-2" href="{% url 'tasks:create' %}">＋ Створити завдання</a>
 </div>
 
-<section class="card border-0 shadow-sm mb-4" aria-labelledby="filter-heading">
+<section class="card filter-card" aria-labelledby="filter-heading">
   <div class="card-body">
-    <h2 class="h5 mb-3" id="filter-heading">Фільтри</h2>
+    <h2 class="h6 fw-bold mb-3" id="filter-heading">Фільтрувати список</h2>
     <form method="get" class="row g-3 align-items-end">
       {% for field in filter_form %}
         <div class="col-12 col-md-3">
@@ -25,12 +25,16 @@
 </section>
 
 {% for task in tasks %}
-  <article class="card task-card border-0 shadow-sm mb-3">
-    <div class="card-body d-flex flex-wrap justify-content-between align-items-start gap-3">
-      <div>
-        <h2 class="h5"><a class="link-dark link-underline-opacity-0" href="{{ task.get_absolute_url }}">{{ task.title }}</a></h2>
-        <p class="mb-2"><span class="badge text-bg-secondary">{{ task.get_status_display }}</span> <span class="text-secondary">Пріоритет: {{ task.get_priority_display }}</span></p>
-        {% if task.due_date %}<p class="small text-secondary mb-0">Термін: {{ task.due_date|date:"d.m.Y" }}</p>{% endif %}
+  <article class="card task-card mb-3">
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div class="flex-grow-1">
+        <h2 class="h5 mb-3"><a class="task-title-link" href="{{ task.get_absolute_url }}">{{ task.title }}</a></h2>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          {% if task.status == "todo" %}<span class="badge status-todo">{{ task.get_status_display }}</span>{% elif task.status == "in_progress" %}<span class="badge status-progress">{{ task.get_status_display }}</span>{% else %}<span class="badge status-done">{{ task.get_status_display }}</span>{% endif %}
+          {% if task.priority == "high" %}<span class="small priority-high">● Високий пріоритет</span>{% elif task.priority == "medium" %}<span class="small priority-medium">● Середній пріоритет</span>{% else %}<span class="small priority-low">● Низький пріоритет</span>{% endif %}
+          {% if task.due_date %}<span class="small text-secondary">· До {{ task.due_date|date:"d.m.Y" }}</span>{% endif %}
+          {% if task.owner_id != user.id %}<span class="small text-secondary">· Спільний доступ</span>{% endif %}
+        </div>
       </div>
       <div class="d-flex gap-2">
         <a class="btn btn-sm btn-outline-primary" href="{{ task.get_absolute_url }}">Відкрити</a>
@@ -39,7 +43,7 @@
     </div>
   </article>
 {% empty %}
-  <div class="alert alert-light border" role="status">За вибраними фільтрами завдань немає.</div>
+  <div class="empty-state" role="status"><div class="empty-icon">✓</div><h2 class="h5 mb-2">Поки що тут порожньо</h2><p class="text-secondary mb-3">Створіть перше завдання або змініть фільтри.</p><a class="btn btn-primary" href="{% url 'tasks:create' %}">Створити завдання</a></div>
 {% endfor %}
 {% if is_paginated %}<nav aria-label="Сторінки"><ul class="pagination justify-content-center">{% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&{{ request.GET.urlencode }}">Назад</a></li>{% endif %}<li class="page-item disabled"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>{% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&{{ request.GET.urlencode }}">Далі</a></li>{% endif %}</ul></nav>{% endif %}
 {% endblock %}
