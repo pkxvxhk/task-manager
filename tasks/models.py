@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.urls import reverse
 
@@ -20,6 +21,14 @@ class Task(models.Model):
     )
     priority = models.CharField(
         "Пріоритет", max_length=10, choices=Priority.choices, default=Priority.MEDIUM
+    )
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name="Власник",
+        related_name="tasks",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
     )
     due_date = models.DateField("Термін виконання", null=True, blank=True)
     created_at = models.DateTimeField("Створено", auto_now_add=True)

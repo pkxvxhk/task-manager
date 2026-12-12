@@ -1,12 +1,22 @@
 {% extends "base.html" %}
 {% block title %}{{ task.title }} · Трекер{% endblock %}
 {% block content %}
-<article class="task">
-  <h1>{{ task.title }}</h1>
-  <p><strong>Статус:</strong> {{ task.get_status_display }}</p>
-  <p><strong>Пріоритет:</strong> {{ task.get_priority_display }}</p>
-  {% if task.due_date %}<p><strong>Термін:</strong> {{ task.due_date|date:"d.m.Y" }}</p>{% endif %}
-  <h2>Опис</h2><p>{{ task.description|default:"Опис не додано."|linebreaks }}</p>
-  <p><a href="{% url 'tasks:list' %}">← До списку завдань</a></p>
+<article class="card border-0 shadow-sm">
+  <div class="card-body p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div>
+        <h1 class="h2">{{ task.title }}</h1>
+        <p class="text-secondary">{{ task.get_status_display }} · Пріоритет: {{ task.get_priority_display }}</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" href="{% url 'tasks:update' task.pk %}">Редагувати</a>
+        <a class="btn btn-outline-danger" href="{% url 'tasks:delete' task.pk %}">Видалити</a>
+      </div>
+    </div>
+    {% if task.due_date %}<p><strong>Термін:</strong> {{ task.due_date|date:"d.m.Y" }}</p>{% endif %}
+    <h2 class="h5 mt-4">Опис</h2>
+    <div>{{ task.description|default:"Опис не додано."|linebreaks }}</div>
+    <a class="btn btn-link px-0 mt-3" href="{% url 'tasks:list' %}">← До списку завдань</a>
+  </div>
 </article>
 {% endblock %}
