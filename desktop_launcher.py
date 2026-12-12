@@ -4,10 +4,7 @@ import secrets
 import socket
 import sys
 import threading
-import time
 import traceback
-import urllib.error
-import urllib.request
 import webbrowser
 from pathlib import Path
 
@@ -42,20 +39,8 @@ def choose_port():
         return sock.getsockname()[1]
 
 
-def wait_for_server(url, server_thread):
-    deadline = time.time() + 20
-    while time.time() < deadline:
-        if not server_thread.is_alive():
-            raise RuntimeError("Веб-сервер завершив роботу під час запуску.")
-        try:
-            urllib.request.urlopen(url, timeout=1).close()
-            return
-        except (OSError, urllib.error.URLError):
-            time.sleep(0.25)
-    raise TimeoutError("Сервер не відповів за 20 секунд.")
-
-
 def main():
+    print("Запускаю Task Manager…", flush=True)
     data_directory = get_data_directory()
     configure_environment(data_directory)
     import django
@@ -64,6 +49,7 @@ def main():
     from django.core.wsgi import get_wsgi_application
 
     django.setup()
+    print("Підготовка бази даних…", flush=True)
     call_command("migrate", interactive=False, verbosity=0)
     port = choose_port()
     server = ThreadedWSGIServer(("127.0.0.1", port), WSGIRequestHandler)
@@ -72,13 +58,12 @@ def main():
     server_thread = threading.Thread(target=server.serve_forever, name="task-manager-server", daemon=True)
     server_thread.start()
     url = f"http://127.0.0.1:{port}/"
-    wait_for_server(url, server_thread)
-    if os.environ.get("TASK_MANAGER_NO_BROWSER") != "1":
-        webbrowser.open(url)
     print("Task Manager запущен.")
     print(f"Адрес: {url}")
     print(f"Данные хранятся в: {data_directory}")
     print("Оставьте это окно открытым. Для остановки нажмите Ctrl+C.")
+    if os.environ.get("TASK_MANAGER_NO_BROWSER") != "1":
+        webbrowser.open(url)
     try:
         while server_thread.is_alive():
             server_thread.join(timeout=1)
