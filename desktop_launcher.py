@@ -51,6 +51,9 @@ def main():
     django.setup()
     print("Підготовка бази даних…", flush=True)
     call_command("migrate", interactive=False, verbosity=0)
+    if "--createsuperuser" in sys.argv[1:]:
+        call_command("createsuperuser")
+        return 0
     port = choose_port()
     server = ThreadedWSGIServer(("127.0.0.1", port), WSGIRequestHandler)
     server.daemon_threads = True
