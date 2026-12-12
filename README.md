@@ -27,6 +27,19 @@ python manage.py runserver
 
 Відкрийте http://127.0.0.1:8000/. Для зупинки сервера натисніть `Ctrl+C` у вікні PowerShell.
 
+## Запуск на Windows без встановлення Python
+
+Щоб створити portable-версію з `.exe`, на комп'ютері для збірки потрібен Python 3.12+ і виконати:
+
+```powershell
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+./build_windows.ps1
+```
+
+Скрипт створить `dist/TaskManager-Windows.zip`. Перенесіть ZIP на інший Windows-комп'ютер, розпакуйте повністю та запустіть `TaskManager.exe`. Окремо встановлювати Python або Django там не потрібно. При першому запуску застосунок сам застосує міграції, відкриє сторінку в браузері та дозволить зареєструвати користувача. Консольне вікно має залишатися відкритим; `Ctrl+C` зупиняє програму. База даних і секрет зберігаються у `%LOCALAPPDATA%\TaskManager` окремо на кожному комп'ютері.
+
 ## PostgreSQL і production
 
 Встановіть PostgreSQL та задайте змінні середовища перед запуском:

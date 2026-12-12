@@ -60,7 +60,8 @@ if os.environ.get("DB_ENGINE", "sqlite").lower() in {"postgres", "postgresql"}:
         "PORT": os.environ.get("POSTGRES_PORT", "5432"),
     }}
 else:
-    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
+    data_dir = Path(os.environ.get("TASK_MANAGER_DATA_DIR", BASE_DIR))
+    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": data_dir / "db.sqlite3"}}
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},

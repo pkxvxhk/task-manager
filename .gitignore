@@ -6,3 +6,6 @@ venv/
 db.sqlite3
 .env
 staticfiles/
+build/
+dist/
+*.spec
