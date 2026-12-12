@@ -1,21 +1,55 @@
-# Трекер завдань
+# Task Manager
 
-Навчальний проєкт на Django для роботи із завданнями. Користувачі можуть створювати, переглядати, редагувати й видаляти власні завдання, а також фільтрувати список за статусом і пріоритетом. Для роботи з проєктом є Django Admin.
+Вебзастосунок для особистого планування завдань і спільної роботи над ними. Інтерфейс побудований на Bootstrap 5, backend — Django.
 
-## Локальний запуск у Windows
+## Можливості
+
+- Реєстрація, вхід і вихід користувачів.
+- Створення, перегляд, редагування та видалення завдань із назвою, описом, статусом, пріоритетом і терміном виконання.
+- Фільтрація за статусом, пріоритетом і діапазоном дат; список із пагінацією.
+- Запрошення зареєстрованих користувачів як учасників завдання та обговорення через коментарі.
+- Завдання приватні за замовчуванням. Переглядати їх можуть власник і додані учасники; змінювати та видаляти — лише власник.
+- Адмін-панель Django для керування завданнями й коментарями.
+- SQLite для локальної роботи; PostgreSQL налаштовується змінними середовища.
+
+## Локальний запуск
+
+Потрібен Python 3.12 або новіший.
 
 ```powershell
 py -m venv .venv
-.\.venv\Scripts\Activate.ps1
+.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python manage.py makemigrations tasks
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver
 ```
 
-Після запуску відкрийте `http://127.0.0.1:8000/admin/`, увійдіть під суперкористувачем і створіть користувачів. Потім вони можуть увійти через `/accounts/login/`.
+Відкрийте http://127.0.0.1:8000/. Для зупинки сервера натисніть `Ctrl+C` у вікні PowerShell.
 
-Список власних завдань відкривається за адресою `/`. Там можна відфільтрувати записи за статусом або пріоритетом. Нове завдання створюється на `/tasks/new/`, сторінка завдання має адресу `/tasks/<id>/`. Власник може редагувати або видалити його зі сторінки деталей. Для виходу натисніть кнопку у верхній панелі.
+## PostgreSQL і production
 
-Для локальної роботи використовується SQLite. Перед розгортанням задайте власний `SECRET_KEY`, вимкніть `DEBUG` і налаштуйте `ALLOWED_HOSTS` та PostgreSQL.
+Встановіть PostgreSQL та задайте змінні середовища перед запуском:
+
+```powershell
+$env:DB_ENGINE = "postgresql"
+$env:POSTGRES_DB = "task_manager"
+$env:POSTGRES_USER = "postgres"
+$env:POSTGRES_PASSWORD = "your-password"
+$env:POSTGRES_HOST = "localhost"
+$env:POSTGRES_PORT = "5432"
+$env:DJANGO_SECRET_KEY = "generate-a-long-random-secret"
+$env:DJANGO_DEBUG = "0"
+$env:DJANGO_ALLOWED_HOSTS = "your-domain.example"
+python manage.py migrate
+```
+
+За `DJANGO_DEBUG=0` активуються secure cookies і HTTPS redirect (його можна вимкнути лише якщо TLS завершується на проксі: `DJANGO_SECURE_SSL_REDIRECT=0`). Production секретний ключ обов'язковий. Перед відкриттям застосунку в інтернеті налаштуйте HTTPS і `ALLOWED_HOSTS` для свого домену.
+
+## Перевірки
+
+```powershell
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py test tasks
+```

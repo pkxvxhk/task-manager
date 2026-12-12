@@ -1,27 +1,35 @@
+from django.contrib.auth import login
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.views import LoginView, LogoutView
+from django.db.models import Prefetch, Q
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
+from django.views import View
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
-from .forms import StyledAuthenticationForm, TaskFilterForm, TaskForm
-from .models import Task
+from .forms import CommentForm, SignUpForm, StyledAuthenticationForm, TaskFilterForm, TaskForm
+from .models import Comment, Task
 
 
 class TaskListView(LoginRequiredMixin, ListView):
     model = Task
     template_name = "tasks/task_list.html"
     context_object_name = "tasks"
+    paginate_by = 10
 
     def get_queryset(self):
-        queryset = Task.objects.filter(owner=self.request.user)
+        queryset = Task.objects.filter(Q(owner=self.request.user) | Q(collaborators=self.request.user)).select_related("owner").distinct()
         self.filter_form = TaskFilterForm(self.request.GET or None)
         if self.filter_form.is_valid():
-            status = self.filter_form.cleaned_data["status"]
-            priority = self.filter_form.cleaned_data["priority"]
-            if status:
-                queryset = queryset.filter(status=status)
-            if priority:
-                queryset = queryset.filter(priority=priority)
+            data = self.filter_form.cleaned_data
+            if data["status"]:
+                queryset = queryset.filter(status=data["status"])
+            if data["priority"]:
+                queryset = queryset.filter(priority=data["priority"])
+            if data["due_from"]:
+                queryset = queryset.filter(due_date__gte=data["due_from"])
+            if data["due_to"]:
+                queryset = queryset.filter(due_date__lte=data["due_to"])
         return queryset
 
     def get_context_data(self, **kwargs):
@@ -36,7 +44,12 @@ class TaskDetailView(LoginRequiredMixin, DetailView):
     context_object_name = "task"
 
     def get_queryset(self):
-        return Task.objects.filter(owner=self.request.user)
+        return Task.objects.filter(Q(owner=self.request.user) | Q(collaborators=self.request.user)).select_related("owner").prefetch_related("collaborators", Prefetch("comments", queryset=Comment.objects.select_related("author"))).distinct()
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["comment_form"] = CommentForm()
+        return context
 
 
 class TaskCreateView(LoginRequiredMixin, CreateView):
@@ -44,6 +57,9 @@ class TaskCreateView(LoginRequiredMixin, CreateView):
     form_class = TaskForm
     template_name = "tasks/task_form.html"
     extra_context = {"form_title": "Створити завдання", "submit_label": "Зберегти завдання"}
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), "user": self.request.user}
 
     def form_valid(self, form):
         form.instance.owner = self.request.user
@@ -64,11 +80,37 @@ class TaskUpdateView(LoginRequiredMixin, UserIsOwnerMixin, UpdateView):
     template_name = "tasks/task_form.html"
     extra_context = {"form_title": "Редагувати завдання", "submit_label": "Зберегти зміни"}
 
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), "user": self.request.user}
+
 
 class TaskDeleteView(LoginRequiredMixin, UserIsOwnerMixin, DeleteView):
     model = Task
     template_name = "tasks/task_confirm_delete.html"
     success_url = reverse_lazy("tasks:list")
+
+
+class CommentCreateView(LoginRequiredMixin, View):
+    def post(self, request, pk):
+        task = get_object_or_404(Task.objects.filter(Q(owner=request.user) | Q(collaborators=request.user)), pk=pk)
+        form = CommentForm(request.POST)
+        if form.is_valid():
+            comment = form.save(commit=False)
+            comment.task = task
+            comment.author = request.user
+            comment.save()
+        return redirect(task.get_absolute_url())
+
+
+class SignUpView(CreateView):
+    form_class = SignUpForm
+    template_name = "registration/signup.html"
+    success_url = reverse_lazy("tasks:list")
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        login(self.request, self.object)
+        return response
 
 
 class TaskLoginView(LoginView):

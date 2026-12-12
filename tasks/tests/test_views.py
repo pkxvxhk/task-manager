@@ -3,6 +3,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from tasks.models import Task
+from tasks.models import Comment
 
 
 User = get_user_model()
@@ -72,20 +73,38 @@ class TaskViewTests(TestCase):
         self.assertRedirects(response, reverse("tasks:list"))
         self.assertFalse(Task.objects.filter(pk=self.task.pk).exists())
 
-    def test_other_user_cannot_read_edit_or_delete_task(self):
+    def test_non_collaborator_cannot_read_task_and_collaborator_cannot_edit_or_delete(self):
         self.client.force_login(self.other)
-        urls = [
-            reverse("tasks:detail", args=[self.task.pk]),
-            reverse("tasks:update", args=[self.task.pk]),
-            reverse("tasks:delete", args=[self.task.pk]),
-        ]
+        urls = [reverse("tasks:detail", args=[self.task.pk]), reverse("tasks:update", args=[self.task.pk]), reverse("tasks:delete", args=[self.task.pk])]
         for url in urls:
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 404)
 
         self.assertEqual(Task.objects.get(pk=self.task.pk).title, "Write report")
 
-    def test_list_filters_by_status_and_priority_and_only_shows_own_tasks(self):
+        self.task.collaborators.add(self.other)
+        self.assertEqual(self.client.get(reverse("tasks:detail", args=[self.task.pk])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("tasks:update", args=[self.task.pk])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("tasks:delete", args=[self.task.pk])).status_code, 404)
+
+    def test_collaborator_can_comment_and_task_owner_is_attributed(self):
+        self.task.collaborators.add(self.other)
+        self.client.force_login(self.other)
+        response = self.client.post(reverse("tasks:comment", args=[self.task.pk]), {"body": "Working on it"})
+        self.assertRedirects(response, self.task.get_absolute_url())
+        comment = Comment.objects.get(task=self.task)
+        self.assertEqual(comment.author, self.other)
+
+    def test_registration_creates_and_logs_in_user(self):
+        response = self.client.post(reverse("tasks:signup"), {
+            "username": "new-user", "email": "new@example.com",
+            "password1": "Strong-pass-824!", "password2": "Strong-pass-824!",
+        })
+        self.assertRedirects(response, reverse("tasks:list"))
+        self.assertTrue(User.objects.filter(username="new-user").exists())
+        self.assertEqual(self.client.get(reverse("tasks:list")).status_code, 200)
+
+    def test_list_filters_by_status_priority_dates_and_only_shows_accessible_tasks(self):
         Task.objects.create(
             title="Another task",
             status=Task.Status.DONE,
@@ -98,8 +117,10 @@ class TaskViewTests(TestCase):
             priority=Task.Priority.HIGH,
             owner=self.other,
         )
+        self.task.due_date = "2026-12-15"
+        self.task.save(update_fields=["due_date"])
         self.client.force_login(self.owner)
-        response = self.client.get(reverse("tasks:list"), {"status": "todo", "priority": "high"})
+        response = self.client.get(reverse("tasks:list"), {"status": "todo", "priority": "high", "due_from": "2026-12-01", "due_to": "2026-12-31"})
         self.assertEqual(response.status_code, 200)
         self.assertEqual([task.pk for task in response.context["tasks"]], [self.task.pk])
 

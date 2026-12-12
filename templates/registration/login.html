@@ -19,7 +19,7 @@
           <input type="hidden" name="next" value="{{ next }}">
           <button class="btn btn-primary w-100" type="submit">Увійти</button>
         </form>
-        <p class="form-text mt-3 mb-0">Облікові записи можна створити в адмін-панелі Django.</p>
+        <p class="form-text mt-3 mb-0">Ще немає облікового запису? <a href="{% url 'tasks:signup' %}">Зареєструватися</a></p>
       </div>
     </div>
   </div>

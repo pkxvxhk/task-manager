@@ -30,6 +30,9 @@ class Task(models.Model):
         null=True,
         blank=True,
     )
+    collaborators = models.ManyToManyField(
+        settings.AUTH_USER_MODEL, verbose_name="Учасники", related_name="shared_tasks", blank=True
+    )
     due_date = models.DateField("Термін виконання", null=True, blank=True)
     created_at = models.DateTimeField("Створено", auto_now_add=True)
     updated_at = models.DateTimeField("Оновлено", auto_now=True)
@@ -44,3 +47,18 @@ class Task(models.Model):
 
     def get_absolute_url(self):
         return reverse("tasks:detail", kwargs={"pk": self.pk})
+
+
+class Comment(models.Model):
+    task = models.ForeignKey(Task, verbose_name="Завдання", related_name="comments", on_delete=models.CASCADE)
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name="Автор", on_delete=models.CASCADE)
+    body = models.TextField("Коментар", max_length=2000)
+    created_at = models.DateTimeField("Створено", auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        verbose_name = "коментар"
+        verbose_name_plural = "коментарі"
+
+    def __str__(self):
+        return f"Коментар до {self.task} від {self.author}"
