@@ -6,7 +6,7 @@
     <div class="card border-0 shadow-sm">
       <div class="card-body p-4">
         <h1 class="h2 mb-4">{{ form_title }}</h1>
-        <form method="post" novalidate>
+        <form method="post" enctype="multipart/form-data" novalidate>
           {% csrf_token %}
           {% for field in form %}
             <div class="mb-3">
@@ -22,6 +22,18 @@
             <a class="btn btn-outline-secondary" href="{% url 'tasks:list' %}">Скасувати</a>
           </div>
         </form>
+        {% if task.pk and task.attachments.exists %}
+          <hr class="my-4">
+          <h2 class="h5">Прикріплені файли</h2>
+          {% for attachment in task.attachments.all %}
+            <div class="d-flex align-items-center justify-content-between gap-3 border rounded-3 p-2 mb-2">
+              <a class="text-break" href="{% url 'tasks:attachment' task.pk attachment.pk %}?download=1">{{ attachment.original_name }}</a>
+              <form method="post" action="{% url 'tasks:attachment_delete' task.pk attachment.pk %}">
+                {% csrf_token %}<button class="btn btn-outline-danger btn-sm" type="submit">Видалити</button>
+              </form>
+            </div>
+          {% endfor %}
+        {% endif %}
       </div>
     </div>
   </div>

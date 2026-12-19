@@ -76,6 +76,7 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
+MEDIA_ROOT = Path(os.environ.get("TASK_MANAGER_DATA_DIR", BASE_DIR)) / "private_media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 LOGIN_URL = "tasks:login"

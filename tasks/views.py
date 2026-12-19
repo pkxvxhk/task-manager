@@ -2,13 +2,14 @@ from django.contrib.auth import login
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.views import LoginView, LogoutView
 from django.db.models import Prefetch, Q
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
 from .forms import CommentForm, SignUpForm, StyledAuthenticationForm, TaskFilterForm, TaskForm
-from .models import Comment, Task
+from .models import Comment, Task, TaskAttachment
 
 
 class TaskListView(LoginRequiredMixin, ListView):
@@ -44,7 +45,7 @@ class TaskDetailView(LoginRequiredMixin, DetailView):
     context_object_name = "task"
 
     def get_queryset(self):
-        return Task.objects.filter(Q(owner=self.request.user) | Q(collaborators=self.request.user)).select_related("owner").prefetch_related("collaborators", Prefetch("comments", queryset=Comment.objects.select_related("author"))).distinct()
+        return Task.objects.filter(Q(owner=self.request.user) | Q(collaborators=self.request.user)).select_related("owner").prefetch_related("collaborators", "attachments", Prefetch("comments", queryset=Comment.objects.select_related("author"))).distinct()
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -88,6 +89,31 @@ class TaskDeleteView(LoginRequiredMixin, UserIsOwnerMixin, DeleteView):
     model = Task
     template_name = "tasks/task_confirm_delete.html"
     success_url = reverse_lazy("tasks:list")
+
+
+class AttachmentView(LoginRequiredMixin, View):
+    def get(self, request, pk, attachment_pk):
+        attachment = get_object_or_404(
+            TaskAttachment.objects.filter(Q(task__owner=request.user) | Q(task__collaborators=request.user)).distinct(),
+            task_id=pk, pk=attachment_pk,
+        )
+        try:
+            file = attachment.file.open("rb")
+        except FileNotFoundError as exc:
+            raise Http404("Файл не знайдено.") from exc
+        response = FileResponse(file, content_type=attachment.content_type,
+                                as_attachment=request.GET.get("download") == "1", filename=attachment.original_name)
+        response["X-Content-Type-Options"] = "nosniff"
+        response["Content-Security-Policy"] = "default-src 'none'; sandbox"
+        response["Cache-Control"] = "private, no-store"
+        return response
+
+
+class AttachmentDeleteView(LoginRequiredMixin, View):
+    def post(self, request, pk, attachment_pk):
+        attachment = get_object_or_404(TaskAttachment, task_id=pk, pk=attachment_pk, task__owner=request.user)
+        attachment.delete()
+        return redirect("tasks:update", pk=pk)
 
 
 class CommentCreateView(LoginRequiredMixin, View):

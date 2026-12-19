@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Comment, Task
+from .models import Comment, Task, TaskAttachment
 
 
 @admin.register(Task)
@@ -16,3 +16,12 @@ class TaskAdmin(admin.ModelAdmin):
 class CommentAdmin(admin.ModelAdmin):
     list_display = ("task", "author", "created_at")
     search_fields = ("task__title", "author__username", "body")
+
+
+@admin.register(TaskAttachment)
+class TaskAttachmentAdmin(admin.ModelAdmin):
+    list_display = ("original_name", "task", "created_at")
+    readonly_fields = ("file", "original_name", "created_at", "task")
+
+    def has_add_permission(self, request):
+        return False

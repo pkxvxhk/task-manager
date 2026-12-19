@@ -1,6 +1,8 @@
 from django.urls import path
 
 from .views import (
+    AttachmentDeleteView,
+    AttachmentView,
     CommentCreateView,
     SignUpView,
     TaskCreateView,
@@ -24,4 +26,6 @@ urlpatterns = [
     path("tasks/<int:pk>/edit/", TaskUpdateView.as_view(), name="update"),
     path("tasks/<int:pk>/delete/", TaskDeleteView.as_view(), name="delete"),
     path("tasks/<int:pk>/comments/", CommentCreateView.as_view(), name="comment"),
+    path("tasks/<int:pk>/attachments/<int:attachment_pk>/", AttachmentView.as_view(), name="attachment"),
+    path("tasks/<int:pk>/attachments/<int:attachment_pk>/delete/", AttachmentDeleteView.as_view(), name="attachment_delete"),
 ]

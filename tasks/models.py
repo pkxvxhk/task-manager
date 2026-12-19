@@ -1,6 +1,11 @@
 from django.conf import settings
 from django.db import models
+from django.db import transaction
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from django.urls import reverse
+
+from .media import MEDIA_TYPES, attachment_path, media_extension, validate_media_file
 
 
 class Task(models.Model):
@@ -62,3 +67,33 @@ class Comment(models.Model):
 
     def __str__(self):
         return f"Коментар до {self.task} від {self.author}"
+
+
+class TaskAttachment(models.Model):
+    task = models.ForeignKey(Task, related_name="attachments", on_delete=models.CASCADE)
+    file = models.FileField("Медіафайл", upload_to=attachment_path, validators=[validate_media_file])
+    original_name = models.CharField("Назва файлу", max_length=255)
+    created_at = models.DateTimeField("Додано", auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "pk"]
+        verbose_name = "вкладення"
+        verbose_name_plural = "вкладення"
+
+    @property
+    def content_type(self):
+        return MEDIA_TYPES.get(media_extension(self.file.name), "application/octet-stream")
+
+    @property
+    def kind(self):
+        return self.content_type.split("/", 1)[0]
+
+    def __str__(self):
+        return self.original_name
+
+
+@receiver(post_delete, sender=TaskAttachment)
+def remove_attachment_file(sender, instance, **kwargs):
+    if instance.file.name:
+        storage, name = instance.file.storage, instance.file.name
+        transaction.on_commit(lambda: storage.delete(name))

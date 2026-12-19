@@ -4,6 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1020">
+  <script>
+    (() => {
+      let theme = "dark";
+      try { theme = localStorage.getItem("task-manager-theme") === "light" ? "light" : "dark"; } catch (_) {}
+      document.documentElement.dataset.bsTheme = theme;
+    })();
+  </script>
   <title>{% block title %}Трекер завдань{% endblock %}</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
   <style>
@@ -61,23 +68,90 @@
     hr { border-color: var(--bs-border-color); opacity: 1; }
     .pagination { --bs-pagination-bg: #141b2e; --bs-pagination-color: #c9d0e0; --bs-pagination-border-color: var(--bs-border-color); --bs-pagination-hover-bg: #222c45; --bs-pagination-hover-color: white; --bs-pagination-hover-border-color: rgba(169,157,255,.35); --bs-pagination-disabled-bg: #141b2e; --bs-pagination-disabled-color: #9ca6bd; }
     .alert { border-radius: .85rem; }
+    .app-brand { color: var(--bs-body-color); }
+    .app-brand:hover { color: var(--accent); }
+    .media-preview { display: block; max-width: 100%; max-height: 24rem; border-radius: .7rem; }
+    .theme-toggle { white-space: nowrap; }
+    [data-bs-theme="light"] {
+      color-scheme: light;
+      --bs-body-bg: #f2f7fc;
+      --bs-body-color: #20334a;
+      --bs-primary: #2475bd;
+      --bs-primary-rgb: 36, 117, 189;
+      --bs-secondary-color: #536b83;
+      --bs-border-color: #d5e3f0;
+      --panel: #ffffff;
+      --panel-strong: #eaf3fc;
+      --accent: #216aa9;
+      --muted: #536b83;
+    }
+    [data-bs-theme="light"] body { background: radial-gradient(ellipse at 10% 0%, #deefff, transparent 45%), #f2f7fc; }
+    [data-bs-theme="light"] a { color: #216aa9; }
+    [data-bs-theme="light"] a:hover { color: #174d7d; }
+    [data-bs-theme="light"] .app-nav { background: rgba(246, 251, 255, .92); }
+    [data-bs-theme="light"] .brand-mark { background: linear-gradient(145deg, #4a9bdf, #2475bd); box-shadow: none; }
+    [data-bs-theme="light"] .user-pill { color: #344e68; background: #e8f2fc; }
+    [data-bs-theme="light"] .card { box-shadow: 0 10px 30px rgba(48, 93, 134, .08); }
+    [data-bs-theme="light"] .task-card:hover { border-color: #83b8e4 !important; box-shadow: 0 12px 28px rgba(48, 93, 134, .12); }
+    [data-bs-theme="light"] .task-title-link { color: #20334a; }
+    [data-bs-theme="light"] .task-title-link:hover { color: var(--accent); }
+    [data-bs-theme="light"] .form-control, [data-bs-theme="light"] .form-select { color: #20334a; background-color: #f8fbff; border-color: #c8dced; }
+    [data-bs-theme="light"] .form-control:focus, [data-bs-theme="light"] .form-select:focus { color: #20334a; background-color: #fff; border-color: #4a9bdf; box-shadow: 0 0 0 .2rem rgba(36,117,189,.12); }
+    [data-bs-theme="light"] .form-control::placeholder { color: #71879a; }
+    [data-bs-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator { filter: none; }
+    [data-bs-theme="light"] .form-label { color: #344e68; }
+    [data-bs-theme="light"] .btn-primary { --bs-btn-bg: #2475bd; --bs-btn-border-color: #2475bd; --bs-btn-hover-bg: #1d64a5; --bs-btn-hover-border-color: #1d64a5; --bs-btn-active-bg: #19588f; --bs-btn-active-border-color: #19588f; }
+    [data-bs-theme="light"] .btn-outline-primary { --bs-btn-color: #216aa9; --bs-btn-border-color: #9ac4e8; --bs-btn-hover-bg: #2475bd; --bs-btn-hover-border-color: #2475bd; --bs-btn-hover-color: #fff; }
+    [data-bs-theme="light"] .btn-outline-secondary { --bs-btn-color: #47637c; --bs-btn-border-color: #bfd3e5; --bs-btn-hover-bg: #dcecf9; --bs-btn-hover-border-color: #a5c5df; --bs-btn-hover-color: #20334a; }
+    [data-bs-theme="light"] .status-todo { color: #80500b; background: #fff0d4; }
+    [data-bs-theme="light"] .status-progress { color: #195b91; background: #dceeff; }
+    [data-bs-theme="light"] .status-done { color: #216a48; background: #dff5e9; }
+    [data-bs-theme="light"] .priority-high { color: #a52f43; }
+    [data-bs-theme="light"] .priority-medium { color: #80500b; }
+    [data-bs-theme="light"] .priority-low { color: #536b83; }
+    [data-bs-theme="light"] .empty-state { border-color: #bfd3e5; background: #f8fbff; }
+    [data-bs-theme="light"] .empty-icon { color: #216aa9; background: #deefff; }
+    [data-bs-theme="light"] .comment-card { background: #f2f7fc; }
+    [data-bs-theme="light"] .pagination { --bs-pagination-bg: #fff; --bs-pagination-color: #216aa9; --bs-pagination-hover-bg: #e2effb; --bs-pagination-hover-color: #174d7d; --bs-pagination-disabled-bg: #f2f7fc; --bs-pagination-disabled-color: #536b83; }
+    @media (prefers-reduced-motion: reduce) { .btn, .task-card { transition: none; } }
     @media (max-width: 576px) { main.container { padding-top: 1.6rem !important; } .card-body { padding: 1.1rem; } }
   </style>
 </head>
 <body>
   <nav class="navbar navbar-expand-lg app-nav py-3">
     <div class="container">
-      <a class="navbar-brand fw-bold text-white d-flex align-items-center" href="{% url 'tasks:list' %}"><span class="brand-mark">✓</span>Task Manager</a>
+      <a class="navbar-brand app-brand fw-bold d-flex align-items-center" href="{% url 'tasks:list' %}"><span class="brand-mark">✓</span>Task Manager</a>
+      <div class="d-flex align-items-center flex-wrap gap-2 gap-sm-3">
+      <button class="btn btn-outline-secondary btn-sm theme-toggle" type="button" id="theme-toggle"></button>
       {% if user.is_authenticated %}
         <div class="d-flex align-items-center gap-2 gap-sm-3"><span class="user-pill d-none d-sm-inline">{{ user.username }}</span><form method="post" action="{% url 'tasks:logout' %}">{% csrf_token %}<button class="btn btn-outline-secondary btn-sm" type="submit">Вийти</button></form></div>
       {% else %}
         <div class="d-flex gap-2"><a class="btn btn-outline-secondary btn-sm" href="{% url 'tasks:login' %}">Увійти</a><a class="btn btn-primary btn-sm" href="{% url 'tasks:signup' %}">Реєстрація</a></div>
       {% endif %}
+      </div>
     </div>
   </nav>
   <main class="container py-4 py-md-5">
     {% if messages %}{% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }}" role="status">{{ message }}</div>{% endfor %}{% endif %}
     {% block content %}{% endblock %}
   </main>
+  <script>
+    (() => {
+      const button = document.getElementById("theme-toggle");
+      const root = document.documentElement;
+      const update = () => {
+        const light = root.dataset.bsTheme === "light";
+        button.textContent = light ? "Темна тема" : "Світла тема";
+        button.setAttribute("aria-label", light ? "Увімкнути темну тему" : "Увімкнути світлу тему");
+        document.querySelector('meta[name="theme-color"]').content = light ? "#f2f7fc" : "#0b1020";
+      };
+      button.addEventListener("click", () => {
+        root.dataset.bsTheme = root.dataset.bsTheme === "light" ? "dark" : "light";
+        try { localStorage.setItem("task-manager-theme", root.dataset.bsTheme); } catch (_) {}
+        update();
+      });
+      update();
+    })();
+  </script>
 </body>
 </html>
