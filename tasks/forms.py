@@ -39,10 +39,6 @@ class TaskForm(BootstrapFormMixin, forms.ModelForm):
         widget=MultipleFileInput(attrs={"accept": ".jpg,.jpeg,.png,.gif,.webp,.mp4,.webm,.mp3,.wav,.ogg"}),
     )
 
-    def __init__(self, *args, user=None, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields["collaborators"].queryset = get_user_model().objects.exclude(pk=getattr(user, "pk", None))
-
     def clean_media_files(self):
         files = self.cleaned_data["media_files"]
         existing = self.instance.attachments.count() if self.instance.pk else 0
@@ -61,7 +57,7 @@ class TaskForm(BootstrapFormMixin, forms.ModelForm):
 
     class Meta:
         model = Task
-        fields = ["title", "description", "status", "priority", "due_date", "collaborators"]
+        fields = ["title", "description", "status", "priority", "due_date"]
         widgets = {"description": forms.Textarea(attrs={"rows": 4}), "due_date": forms.DateInput(attrs={"type": "date"})}
 
 

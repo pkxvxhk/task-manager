@@ -43,6 +43,8 @@
     .filter-card { margin-bottom: 1.5rem; }
     .task-card { overflow: hidden; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
     .task-card:hover { transform: translateY(-2px); border-color: rgba(169,157,255,.38) !important; box-shadow: 0 16px 38px rgba(0,0,0,.26); }
+    .task-overdue, .task-overdue:hover { border-left: 4px solid #ef7884 !important; }
+    .overdue-badge { color: #ffb0b8; background: rgba(232, 89, 108, .17); }
     .task-title-link { color: #f0f2fa; text-decoration: none; }
     .task-title-link:hover { color: var(--accent); }
     .form-control, .form-select { color: #e7eaf3; background-color: #0f1628; border-color: rgba(164,177,207,.2); border-radius: .7rem; }
@@ -109,6 +111,8 @@
     [data-bs-theme="light"] .priority-high { color: #a52f43; }
     [data-bs-theme="light"] .priority-medium { color: #80500b; }
     [data-bs-theme="light"] .priority-low { color: #536b83; }
+    [data-bs-theme="light"] .task-overdue, [data-bs-theme="light"] .task-overdue:hover { border-left-color: #bd3549 !important; }
+    [data-bs-theme="light"] .overdue-badge { color: #982439; background: #ffe1e5; }
     [data-bs-theme="light"] .empty-state { border-color: #bfd3e5; background: #f8fbff; }
     [data-bs-theme="light"] .empty-icon { color: #216aa9; background: #deefff; }
     [data-bs-theme="light"] .comment-card { background: #f2f7fc; }

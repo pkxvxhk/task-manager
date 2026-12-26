@@ -59,9 +59,6 @@ class TaskCreateView(LoginRequiredMixin, CreateView):
     template_name = "tasks/task_form.html"
     extra_context = {"form_title": "Створити завдання", "submit_label": "Зберегти завдання"}
 
-    def get_form_kwargs(self):
-        return {**super().get_form_kwargs(), "user": self.request.user}
-
     def form_valid(self, form):
         form.instance.owner = self.request.user
         return super().form_valid(form)
@@ -80,10 +77,6 @@ class TaskUpdateView(LoginRequiredMixin, UserIsOwnerMixin, UpdateView):
     form_class = TaskForm
     template_name = "tasks/task_form.html"
     extra_context = {"form_title": "Редагувати завдання", "submit_label": "Зберегти зміни"}
-
-    def get_form_kwargs(self):
-        return {**super().get_form_kwargs(), "user": self.request.user}
-
 
 class TaskDeleteView(LoginRequiredMixin, UserIsOwnerMixin, DeleteView):
     model = Task

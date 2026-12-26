@@ -4,6 +4,7 @@ from django.db import transaction
 from django.db.models.signals import post_delete
 from django.dispatch import receiver
 from django.urls import reverse
+from django.utils import timezone
 
 from .media import MEDIA_TYPES, attachment_path, media_extension, validate_media_file
 
@@ -52,6 +53,10 @@ class Task(models.Model):
 
     def get_absolute_url(self):
         return reverse("tasks:detail", kwargs={"pk": self.pk})
+
+    @property
+    def is_overdue(self):
+        return bool(self.due_date and self.due_date < timezone.localdate() and self.status != self.Status.DONE)
 
 
 class Comment(models.Model):
