@@ -32,7 +32,11 @@
               {% elif attachment.kind == "audio" %}
                 <audio class="w-100 mb-2" controls preload="metadata" src="{% url 'tasks:attachment' task.pk attachment.pk %}"></audio>
               {% endif %}
-              <a class="text-break" href="{% url 'tasks:attachment' task.pk attachment.pk %}?download=1">{{ attachment.original_name }}</a>
+              <div class="d-flex justify-content-end">
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'tasks:attachment' task.pk attachment.pk %}?download=1" aria-label="Завантажити {{ attachment.original_name }}" title="Завантажити файл">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>
+                </a>
+              </div>
             </div>
           </div>
         {% endfor %}
